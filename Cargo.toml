@@ -27,3 +27,6 @@ autocfg = "1"
 [dev-dependencies]
 regex = { version = "1.11.1", features = ["std"] }
 
+
+[patch.crates-io]
+linux-media-sys = { git = "https://github.com/stintel/linux-media-sys", rev = "ce092e2387c5e196435c718170bc0307f6fbb0d3" }
