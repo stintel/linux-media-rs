@@ -15,15 +15,15 @@ categories = [
 
 [dependencies]
 linux-media-sys = "=0.4.1"
-bitflags = { version = "=2.9.0", features = ["serde"] }
-libc = "=0.2.170"
+bitflags = { version = "2.9.0", features = ["serde"] }
+libc = "0.2.170"
 derive_more = { version = "2.0.1", features = ["full"] }
-serde = { version = "=1.0.219", features = ["derive"] }
+serde = { version = "1.0.219", features = ["derive"] }
 serde_json = "1.0.140"
 
 [build-dependencies]
 autocfg = "0.1"
 
 [dev-dependencies]
-regex = { version = "=1.11.1", features = ["std"] }
+regex = { version = "1.11.1", features = ["std"] }
 
