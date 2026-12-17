@@ -49,7 +49,7 @@ impl Media {
         self.fd.as_fd()
     }
 
-    pub fn new_request(&self) -> error::Result<Request<'_>> {
+    pub fn new_request(&self) -> error::Result<Request> {
         Request::new(self.fd.as_fd())
     }
 

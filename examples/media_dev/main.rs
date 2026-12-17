@@ -31,7 +31,7 @@ impl Iterator for MediaDeviceIterator {
                 continue;
             }
 
-            if let Ok(path) = fs::read_link(&dir.path()) {
+            if let Ok(path) = fs::read_link(dir.path()) {
                 if let Some(file_name) = path.file_name() {
                     return Some(dev.join(file_name));
                 }
@@ -75,12 +75,12 @@ fn media_devices(model: Regex) -> media::error::Result<MediaDeviceIterator> {
 
 fn read_link<P: AsRef<Path>>(path: P) -> media::error::Result<PathBuf> {
     let path = path.as_ref();
-    Ok(fs::read_link(path).map_err(|e| trap_io_error(e, path.to_path_buf()))?)
+    fs::read_link(path).map_err(|e| trap_io_error(e, path.to_path_buf()))
 }
 
 fn read_to_string<P: AsRef<Path>>(path: P) -> media::error::Result<String> {
     let path = path.as_ref();
-    Ok(fs::read_to_string(path).map_err(|e| trap_io_error(e, path.to_path_buf()))?)
+    fs::read_to_string(path).map_err(|e| trap_io_error(e, path.to_path_buf()))
 }
 
 fn main() -> media::error::Result<()> {

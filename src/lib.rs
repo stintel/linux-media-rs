@@ -1,4 +1,8 @@
+#[doc(hidden)]
+pub use libc as __libc;
+
 pub mod error;
+pub mod ext_controls;
 mod ioctl;
 pub mod media;
 pub mod media_device_info;
@@ -17,6 +21,7 @@ pub mod media_topology_builder;
 pub mod request;
 pub mod version;
 
+pub use ext_controls::*;
 pub use media::*;
 pub use media_device_info::*;
 pub use media_entity::*;

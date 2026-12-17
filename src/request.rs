@@ -1,4 +1,4 @@
-use std::os::fd::{AsRawFd, BorrowedFd, FromRawFd, OwnedFd};
+use std::os::fd::{AsFd, AsRawFd, BorrowedFd, FromRawFd, OwnedFd};
 
 use linux_media_sys as media;
 
@@ -10,28 +10,29 @@ use crate::ioctl;
 /// # Details
 /// This is a wrapper for the media control API's request, which is tied to a specific media device.
 #[derive(Debug)]
-pub struct Request<'a> {
-    /// The file descriptor of the media device from which the request was allocated.
-    media_fd: BorrowedFd<'a>,
-    /// The file descriptor corresponding to the request allocated on the media device (referenced by media_fd).
+pub struct Request {
+    /// The request descriptor allocated by the media device.
     request_fd: OwnedFd,
 }
 
-impl<'a> Request<'a> {
-    pub fn new(media_fd: BorrowedFd<'a>) -> error::Result<Self> {
+impl Request {
+    pub fn new(media_fd: BorrowedFd<'_>) -> error::Result<Self> {
+        let mut request_fd: libc::c_int = -1;
         unsafe {
-            let mut request_fd: libc::c_int = -1;
             ioctl!(media_fd, media::MEDIA_IOC_REQUEST_ALLOC, &mut request_fd)?;
-            Ok(Self {
-                media_fd,
-                request_fd: OwnedFd::from_raw_fd(request_fd),
-            })
         }
+        if request_fd < 0 {
+            return Err(error::Error::InvalidAllocatedRequestDescriptor { fd: request_fd });
+        }
+        // SAFETY: the successful allocation ioctl returned a checked,
+        // non-negative descriptor whose ownership is transferred exactly once.
+        let request_fd = unsafe { OwnedFd::from_raw_fd(request_fd) };
+        Ok(Self { request_fd })
     }
 
-    /// Allocate a new request on the same media device
-    pub fn new_request(&self) -> error::Result<Self> {
-        Self::new(self.media_fd)
+    /// Borrows the request descriptor for V4L2 request-scoped operations.
+    pub fn request_fd(&self) -> BorrowedFd<'_> {
+        self.request_fd.as_fd()
     }
 
     /// Initializes the request for recycling without re-allocating it.
@@ -74,5 +75,11 @@ impl<'a> Request<'a> {
                 }
             })
         }
+    }
+}
+
+impl AsFd for Request {
+    fn as_fd(&self) -> BorrowedFd<'_> {
+        self.request_fd.as_fd()
     }
 }

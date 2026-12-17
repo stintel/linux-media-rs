@@ -11,6 +11,8 @@ pub enum Error {
     Io { source: io::Error, path: PathBuf },
     /// File not found
     FileNotFound { path: PathBuf, source: io::Error },
+    /// The kernel reported success without returning a valid request descriptor.
+    InvalidAllocatedRequestDescriptor { fd: RawFd },
     /// Generic ioctl error
     /// `code` is constructed from [`std::io::Error::from_raw_os_error`].
     Ioctl {
@@ -106,6 +108,12 @@ impl fmt::Display for Error {
         match self {
             Io { path, .. } => write!(f, "io error: {}", path.display()),
             FileNotFound { path, .. } => write!(f, "file not found: {}", path.display()),
+            InvalidAllocatedRequestDescriptor { fd } => {
+                write!(
+                    f,
+                    "media request allocation returned invalid descriptor {fd}"
+                )
+            }
             Ioctl { fd, code, api } => {
                 write!(f, "generic ioctl error {}: 0x{:02X}: {}", fd, api, code)
             }
@@ -159,6 +167,28 @@ impl fmt::Display for Error {
             LinkFlagsParseError { from, .. } => {
                 write!(f, "link flags parse error: {}", from)
             }
+        }
+    }
+}
+
+impl std::error::Error for Error {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::Io { source, .. } | Self::FileNotFound { source, .. } => Some(source),
+            Self::Ioctl { code, .. } => Some(code),
+            Self::InvalidAllocatedRequestDescriptor { .. }
+            | Self::NotSupportedIoctl { .. }
+            | Self::DeviceIsBusy { .. }
+            | Self::RequestIsAlreadyQueued { .. }
+            | Self::RequestNotContainBuffers { .. }
+            | Self::OutOfMemory { .. }
+            | Self::RequestHasInvalidData { .. }
+            | Self::HardwareBadState { .. }
+            | Self::InterfaceTypeParseError { .. }
+            | Self::EntityFunctionsParseError { .. }
+            | Self::EntityFlagsParseError { .. }
+            | Self::PadFlagsParseError { .. }
+            | Self::LinkFlagsParseError { .. } => None,
         }
     }
 }
