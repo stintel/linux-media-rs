@@ -20,6 +20,7 @@ pub mod media_topology;
 pub mod media_topology_builder;
 pub mod request;
 pub mod version;
+pub mod video_format;
 
 pub use ext_controls::*;
 pub use media::*;
@@ -38,3 +39,4 @@ pub use media_topology::*;
 pub use media_topology_builder::*;
 pub use request::*;
 pub use version::*;
+pub use video_format::*;
